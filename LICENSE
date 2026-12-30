@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-This licence covers the mod's own code and documentation. It grants nothing
-for KINGDOM HEARTS game files, which belong to their owners and are not part
-of this repository. tools/research/extract.py and names.txt: see
-tools/research/NOTICE.
