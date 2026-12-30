@@ -42,7 +42,7 @@ the original kh1party.dll") and has since been extended (1.0.1 to 1.0.3).
 
 ## 2. Repository
 
-GitHub: `Banana-J0ee/KH1-Full-Party-Mod`
+GitHub: `Banana-J0ee/KH1-Full-Party`
 
 | Branch | Target | Version string |
 |---|---|---|

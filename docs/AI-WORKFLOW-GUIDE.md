@@ -70,8 +70,8 @@ Run these, or ask your AI to run them. Paths are examples.
 
 ```sh
 # 1. the repo
-git clone https://github.com/Banana-J0ee/KH1-Full-Party-Mod.git
-cd KH1-Full-Party-Mod
+git clone https://github.com/Banana-J0ee/KH1-Full-Party.git
+cd KH1-Full-Party
 git fetch origin epic:epic
 
 # 2. the compiler (Linux x86_64; on Windows use the matching -ucrt-x86_64.zip)
