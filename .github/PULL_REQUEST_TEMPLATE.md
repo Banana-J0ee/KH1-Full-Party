@@ -11,7 +11,7 @@
 - [ ] Tested in game: say exactly what (world/room, party slots, result), or mark **untested**
 - [ ] `CHANGELOG.md` (and README limitations if they changed)
 - [ ] `docs/TECHNICAL-GUIDE.md` updated with anything new learned
-- [ ] No game files, executables, extracted data or debug-mod files added
+- [ ] No game files, executables or extracted data added; test-only code kept in `tools/debug/`
 
 ## Match counts / test output
 

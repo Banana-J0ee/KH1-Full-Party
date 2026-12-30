@@ -80,14 +80,19 @@ tests/
 tools/epic_map/    (epic branch) generator for src/addrmap.c
 tools/research/    game-data tools: archive extractor, room/script parsers,
                    native-call scanner, test-input builder (see its README)
+tools/debug/       testing tools for the running game: the KH1-Debug DLL
+                   (O key, Sora one-hit kills, HP tracer)
 docs/              this guide, the AI Workflow Guide, OPEN-TASKS.md
 .github/           issue and pull-request templates
 build.sh, package.sh, mod.yml, README.md, CHANGELOG.md, CONTRIBUTING.md,
 LICENSE (MIT), icon.png, preview.png
 ```
 
-Not in git on purpose: game executables, extracted game files, research
-scratch files, and the separate **KH1-Debug** test mod (section 11.3).
+Not in git on purpose: game executables, extracted game files and research
+scratch files.
+
+The **KH1-Debug** testing DLL is in `tools/debug/kh1-debug/` (section 11.3).
+It's a separate tool and never part of the mod's DLL or release zips.
 
 ---
 
@@ -731,7 +736,9 @@ heal and helper code all log under `g_debug`.
 
 ### 11.2 Hardware write-watch (finding "who changed this value")
 
-To find which code heals Sora but not slot 3, a temporary tracer:
+To find which code heals Sora but not slot 3, a tracer. It's now built into
+KH1-Debug (`tools/debug/kh1-debug/`): create `kh1debug_trace.txt` next to the
+game exe and restart. How it works:
 
 1. Set CPU debug registers DR0-DR3 on the four party HP fields. Use
    `SetThreadContext` on every game thread (suspend, set, resume; re-arm every
@@ -745,16 +752,20 @@ called from native 571, called from the script interpreter. It found the real
 cause in one test. Use the same technique for any "why doesn't X change"
 question.
 
-### 11.3 The KH1-Debug test mod (not in git)
+### 11.3 The KH1-Debug testing DLL
 
-A separate DLL in `openkh/mods/kh1/KH1-Debug` that the owner keeps locally:
+`tools/debug/kh1-debug/` holds the source, build and package scripts, and a
+README. It's installed as its own mod next to KH1 Full Party.
 
 - **O key:** every party member (all four slots) goes to 1 HP and 0 MP.
 - **Sora one-hit kills:** a wrapper on the damage function 0x2bfa80 makes
   Sora's hits do at least the target's current HP, while keeping the game's
-  "cannot die now" cap. Friends' hits are unchanged.
+  "cannot die now" cap. Friends' hits are unchanged. Turn it off with
+  `kh1debug_noonehit.txt`.
+- **HP tracer:** section 11.2, on with `kh1debug_trace.txt`.
 
-Use it to reach after-fight logic quickly. Do not commit it to the mod repo.
+Use it to reach after-fight logic quickly. Keep its code out of the mod's
+`src/`: it's a test tool, not a feature.
 
 ### 11.4 Offline pattern tests
 
@@ -777,4 +788,5 @@ of every room** and compare the count against an independent, looser scan.
    in the changelog.
 6. Bump `KH1PARTY_VERSION`, `mod.yml`, `CHANGELOG.md` and the README limits
    together when releasing.
-7. Never commit game files, executables, extracted data or the debug mod.
+7. Never commit game files, executables or extracted data. Test-only code
+   belongs in `tools/debug/`, not in the mod's `src/`.

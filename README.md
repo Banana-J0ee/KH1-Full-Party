@@ -73,7 +73,9 @@ Developer documentation lives in [`docs/`](docs/):
 - [Open tasks](docs/OPEN-TASKS.md): good places to start.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and the pull-request
-checklist. Game-data research tools are in [`tools/research/`](tools/research/).
+checklist. Game-data research tools are in [`tools/research/`](tools/research/),
+and testing tools for the running game (the KH1-Debug DLL: O key, Sora one-hit
+kills, HP tracer) are in [`tools/debug/`](tools/debug/).
 
 ## Building from source
 

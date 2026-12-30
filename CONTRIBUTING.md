@@ -28,6 +28,8 @@ into how the game decides who is in the party.
 - **Testing:** say what you tested in game and what you didn't. Run the
   offline harness for both builds.
 - **Game files:** never commit game files, executables or extracted data.
+- **Test-only code** (like the KH1-Debug DLL) lives in `tools/debug/`, not in
+  the mod's `src/`.
 
 The pull request template has the full checklist. Bug reports: use the bug
 report template and attach `kh1party_log.txt`.
