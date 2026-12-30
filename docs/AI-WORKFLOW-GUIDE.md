@@ -410,6 +410,9 @@ function uses it.
 
 - **Author** commits as yourself. Messages say: the cause, the evidence
   (addresses, counts, logs), what changed, and what was verified in game.
+- **Commit email:** every commit's email is public. Use your GitHub private
+  address (*Settings > Emails*, `ID+username@users.noreply.github.com`):
+  `git config user.email "<that address>"`. Tell your AI to use it too.
 - **Release** (maintainer):
   1. Bump `KH1PARTY_VERSION` (`src/kh1party.h`; on `epic` it ends in
      `-epic`), the version in `mod.yml`, and `CHANGELOG.md`, on both
@@ -417,12 +420,11 @@ function uses it.
   2. Build the archives: `./package.sh` on `main` gives
      `dist/KH1-Full-Party.zip`; on `epic` it gives
      `dist/KH1-Full-Party-Epic.zip`.
-  3. Create one GitHub release, tagged `vX.Y.Z` on `main`. Attach both zips,
-     renamed `KH1-Full-Party-X.Y.Z-Steam.zip` and `KH1-Full-Party-X.Y.Z-Epic.zip`,
-     and use that version's changelog entry as the description. Either use the
-     web UI (*Releases > Draft a new release*), or run
-     `gh release create vX.Y.Z <both zips> --target main --notes-file notes.txt`.
-     The Epic zip is built from the `epic` branch at the same version.
+  3. Publish both zips on the mod's Nexus Mods page, renamed
+     `KH1-Full-Party-X.Y.Z-Steam.zip` and `KH1-Full-Party-X.Y.Z-Epic.zip`,
+     with that version's changelog entry as the description. Releases are
+     published there, not as GitHub releases. The Epic zip is built from the
+     `epic` branch at the same version.
 - **Work through pull requests.** Don't push to `main`/`epic` directly
   unless you're the maintainer.
 
