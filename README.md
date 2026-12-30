@@ -119,5 +119,7 @@ member runs a second copy of the friend AI, swapped in around each AI call.
 
 ## Licence
 
-[MIT](LICENSE). The licence covers the mod's own code and documentation, not
-any KINGDOM HEARTS game files.
+[MIT](LICENSE). The licence covers the mod's own code and documentation. It
+grants nothing for KINGDOM HEARTS game files, which belong to their owners and
+are not part of this repository. For `tools/research/extract.py` and
+`names.txt`, see [tools/research/NOTICE](tools/research/NOTICE).

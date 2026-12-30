@@ -412,12 +412,12 @@ function uses it.
   2. Build the archives: `./package.sh` on `main` gives
      `dist/KH1-Full-Party.zip`; on `epic` it gives
      `dist/KH1-Full-Party-Epic.zip`.
-  3. Tag both commits, `vX.Y.Z` on `main` and `vX.Y.Z-epic` on `epic`, and
-     push the tags.
-  4. Create one GitHub release per tag, with the matching zip attached and
-     that version's changelog entry as the description. Either use the web UI
-     (*Releases > Draft a new release*), or run
-     `gh release create vX.Y.Z dist/KH1-Full-Party.zip --target main --notes-file notes.txt`.
+  3. Create one GitHub release, tagged `vX.Y.Z` on `main`. Attach both zips,
+     renamed `KH1-Full-Party-X.Y.Z-Steam.zip` and `KH1-Full-Party-X.Y.Z-Epic.zip`,
+     and use that version's changelog entry as the description. Either use the
+     web UI (*Releases > Draft a new release*), or run
+     `gh release create vX.Y.Z <both zips> --target main --notes-file notes.txt`.
+     The Epic zip is built from the `epic` branch at the same version.
 - **Work through pull requests.** Don't push to `main`/`epic` directly
   unless you're the maintainer.
 
