@@ -78,7 +78,12 @@ tests/
   heal_test.c      offline test of attach-block / helper-flag recognition
   shim/windows.h   minimal Windows API shim so the harness builds with gcc on Linux
 tools/epic_map/    (epic branch) generator for src/addrmap.c
-build.sh, package.sh, mod.yml, README.md, CHANGELOG.md, icon.png, preview.png
+tools/research/    game-data tools: archive extractor, room/script parsers,
+                   native-call scanner, test-input builder (see its README)
+docs/              this guide, the AI Workflow Guide, OPEN-TASKS.md
+.github/           issue and pull-request templates
+build.sh, package.sh, mod.yml, README.md, CHANGELOG.md, CONTRIBUTING.md,
+LICENSE (MIT), icon.png, preview.png
 ```
 
 Not in git on purpose: game executables, extracted game files, research
@@ -513,7 +518,7 @@ is essential.
 ### 8.1 Room files (`.ard`)
 
 There is one file per room, `<world><NN>.ard`, extracted from the game's
-`kh1_*.hed/.pkg` archives (see the AI Workflow Guide). 235 rooms. Cutscene data
+`kh1_*.hed/.pkg` archives with `tools/research/extract.py`. 235 rooms. Cutscene data
 is in `*.evm` files (camera and animation data; no party logic was found
 there).
 
@@ -711,7 +716,8 @@ of cutscenes.
 - The save-point heal sparkle shows on two friends only (the heal covers all).
 - The extra member spawns between the two friends.
 - Tinker Bell style proximity heal (around 0x39ab50) loops over slots 0-2 only.
-- Open research: the tw10 Donald flag; Agrabah al02/al19 Aladdin checks.
+- Open research: the tw10 Donald flag; Agrabah al02/al19 Aladdin checks. See
+  [OPEN-TASKS.md](OPEN-TASKS.md).
 
 ---
 
@@ -755,8 +761,8 @@ Use it to reach after-fight logic quickly. Do not commit it to the mod repo.
 Before shipping any script-pattern fix, run the matcher over **every thread
 of every room** and compare the count against an independent, looser scan.
 `tests/heal_test.c` and `tests/trinity_test.c` are examples; their input files
-(`threads.bin`, `vectors.bin`) are dumped from the extracted room files by
-small Python scripts.
+(`vectors.bin`, `threads.bin`) are built from the extracted room files with
+`tools/research/make_test_inputs.py`.
 
 ---
 

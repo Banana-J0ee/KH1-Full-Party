@@ -70,6 +70,10 @@ Developer documentation lives in [`docs/`](docs/):
 - [AI Workflow Guide](docs/AI-WORKFLOW-GUIDE.md): the tools, compiler and
   step-by-step workflow used to build the mod with an AI assistant, so any
   contributor's AI can repeat it.
+- [Open tasks](docs/OPEN-TASKS.md): good places to start.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and the pull-request
+checklist. Game-data research tools are in [`tools/research/`](tools/research/).
 
 ## Building from source
 
@@ -112,3 +116,8 @@ fourth in party slot 3 and widens every game table that was sized for three
 (model memory, weapon slots, voice banks and voice channels, party arrays,
 HUD gauges, level-up prompts, the item pop-up, party menu figures). The fourth
 member runs a second copy of the friend AI, swapped in around each AI call.
+
+## Licence
+
+[MIT](LICENSE). The licence covers the mod's own code and documentation, not
+any KINGDOM HEARTS game files.
