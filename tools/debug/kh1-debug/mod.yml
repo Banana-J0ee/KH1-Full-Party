@@ -1,0 +1,9 @@
+title: KH1 Debug (testing helper for KH1 Full Party)
+description: Testing helper, not for normal play. O = every party member to 1 HP and 0 MP; Sora's hits kill in one blow; optional HP tracer. Steam and Epic builds.
+game: kh1
+assets:
+- name: dll/kh1debug.dll
+  method: copy
+  platform: pc
+  source:
+  - name: dll/kh1debug.dll

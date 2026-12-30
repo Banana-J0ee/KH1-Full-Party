@@ -321,7 +321,7 @@ gcc ... trinity_test.c / heal_test.c ...                                    # pa
   metadata into anything that looked like a PNG. If hashes differ, do that
   step on the PC itself.
 - **Write a precise test request:** exact party (who is in slot 1, 2 and 3),
-  room, action and expected result. Use the KH1-Debug test mod (O key = whole
+  room, action and expected result. Use the KH1-Debug testing DLL in `tools/debug/` (O key = whole
   party to 1 HP / 0 MP; Sora one-hit kills) to reach after-fight logic
   quickly.
 - **Read the logs yourself:** `openkh/mod/kh1/dll/kh1party_log.txt`. For
@@ -382,11 +382,16 @@ cover what you need. Add a log line under `#ifdef SOMETHING_DIAG`, build with
 `-DSOMETHING_DIAG`, install it for one test, then rebuild normally. Never
 commit it switched on.
 
-**The KH1-Debug test mod** (O key = whole party to 1 HP / 0 MP; Sora one-hit
-kills) is a separate DLL the maintainer keeps outside the repo. Ask the
-maintainer for it if you need it. To install it, put it in its own
-`openkh/mods/kh1/KH1-Debug/` folder with a `mod.yml` and a `dll/` subfolder,
-enable it in the Mod Manager, and Build.
+**The KH1-Debug testing DLL** is in
+[`tools/debug/kh1-debug/`](../tools/debug/kh1-debug/README.md).
+
+- **What it does:** O key = whole party to 1 HP / 0 MP; Sora one-hit kills;
+  and an optional **HP tracer** that logs which game code heals or hurts each
+  party slot.
+- **Build and install:** `./package.sh` there gives `dist/KH1-Debug.zip`.
+  Install it with the Mod Manager next to KH1 Full Party, then Build.
+- **Tracer:** create `kh1debug_trace.txt` next to the game exe and restart.
+  Its README explains how to read the output.
 
 ### 5.7 Port to Epic
 
@@ -434,7 +439,8 @@ function uses it.
 - **Research scripts:** small reusable ones are welcome under
   `tools/research/` (standard library Python, with a usage line at the top). Game data and executables never go in
   the repo.
-- **The debug mod** (KH1-Debug) stays out of the main repo.
+- **Test-only tools** go in `tools/debug/`, never in the mod's `src/` or its
+  release zips.
 - **Bug reports:** include game build (Steam/Epic), mod version,
   `kh1party_log.txt`, world/room, party slots, and what happened.
 
@@ -464,7 +470,8 @@ function uses it.
 7. When a test fails, instrument and read the logs. Don't stack guesses.
 8. Keep the two branches in step: main first, then epic with a regenerated
    address map.
-9. Don't commit game files, extracted data, executables or the debug mod.
+9. Don't commit game files, extracted data or executables. Keep test-only
+   code in `tools/debug/`, out of the mod itself.
 10. Keep answers to the human short and plain: what changed, what to test,
     what's still open.
 
