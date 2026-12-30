@@ -60,6 +60,17 @@ keep.
   heals and the Aladdin/Beast helper spots are the exceptions (fixed in
   1.0.3).
 
+## Contributing
+
+Developer documentation lives in [`docs/`](docs/):
+
+- [Technical Guide](docs/TECHNICAL-GUIDE.md): how the code works and
+  everything learned about the game (addresses, structures, the room-script
+  VM, the party-check survey, debugging techniques).
+- [AI Workflow Guide](docs/AI-WORKFLOW-GUIDE.md): the tools, compiler and
+  step-by-step workflow used to build the mod with an AI assistant, so any
+  contributor's AI can repeat it.
+
 ## Building from source
 
 The mod is plain C (`src/`), built with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)
