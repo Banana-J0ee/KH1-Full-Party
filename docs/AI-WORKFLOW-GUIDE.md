@@ -100,22 +100,61 @@ cd tests && gcc -O1 -w -I shim -include shim/windows.h -o /tmp/harness harness.c
 
 ### 3.1 Game data (room scripts)
 
-Most party logic is in the room scripts (`*.ard`). Get them from your own
-game install:
+Most party logic is in the room scripts (`*.ard`). Extract them from your own
+game install with the repo's extractor. It follows OpenKH's format for the
+KH1 PC archives.
 
-- **Option A:** OpenKH's tools can extract the KH1 PC archives
-  (`Image/en/kh1_first.hed/.pkg` ... `kh1_fifth`).
-- **Option B:** the maintainer's `extract.py` plus `names.txt`. It is a small
-  Python re-implementation of OpenKH's `.hed/.pkg` reader (OpenKH
-  `OpenKh.Egs`) that extracts files by name. Ask the maintainer for it.
+```sh
+python3 tools/research/extract.py "/path/to/KINGDOM HEARTS HD 1.5+2.5 ReMIX/Image/en" \
+        ~/kh1work/kh1data/out .ard,.evm
+```
 
-You want the `<world><NN>.ard` files (235 rooms) in `~/kh1work/kh1data/out/`.
+The archives are `Image/en/kh1_first.hed/.pkg` ... `kh1_fifth` (Steam and
+Epic alike). You get 235 `<world><NN>.ard` room files plus `*.evm` cutscene
+data. OpenKH's own tools can extract them too.
 
-### 3.2 Research parsers
+### 3.2 Research tools
 
-Put these two files in `~/kh1work/notes/` (also printed in the Appendix):
-`ard.py` (room file sets and actor tables) and `kgr.py` (script threads and a
-disassembler).
+Everything is in [`tools/research/`](../tools/research/README.md), standard
+library Python only:
+
+| Tool | Use |
+|---|---|
+| `ard.py` | Room sets and actor tables. |
+| `kgr.py` | Script threads plus a disassembler. |
+| `scan_native.py` | Every call to one native, with context. |
+| `make_test_inputs.py` | Builds `vectors.bin` / `threads.bin` for the offline pattern tests. |
+
+```sh
+python3 tools/research/make_test_inputs.py ~/kh1work/kh1data/out ~/kh1work
+cd tests
+gcc -O1 -w -I shim -include shim/windows.h -o /tmp/trinity_test trinity_test.c && /tmp/trinity_test ~/kh1work/vectors.bin
+gcc -O1 -w -I shim -include shim/windows.h -o /tmp/heal_test heal_test.c && /tmp/heal_test ~/kh1work/threads.bin
+# expected: "... recognised as the Trinity check 606" and "threads 41381, attach blocks 268"
+```
+
+### 3.3 On Windows (WSL)
+
+Most players are on Windows. The tools all run inside **WSL** (Windows
+Subsystem for Linux), and the game stays on Windows.
+
+1. **Install WSL:** in PowerShell, run `wsl --install`, reboot, and open
+   "Ubuntu" from the Start menu.
+2. **Run the setup:** in Ubuntu, run everything in section 3 as written. The
+   llvm-mingw *Ubuntu* build is the right one inside WSL.
+3. **Find your files:** Windows drives appear under `/mnt/c/...`. For example,
+   copy the exe from
+   `/mnt/c/Program Files (x86)/Steam/steamapps/common/KINGDOM HEARTS -HD 1.5+2.5 ReMIX-/KINGDOM HEARTS FINAL MIX.exe`.
+   Use your real path; quote paths with spaces.
+4. **Install a build:** copy `build/kh1party.dll` to the OpenKH folders on
+   Windows, e.g. `/mnt/c/.../openkh/mods/kh1/<ModFolder>/dll/` and
+   `/mnt/c/.../openkh/mod/kh1/dll/`.
+5. **Optional:** clone the repo inside the WSL home folder (`~`), not under
+   `/mnt/c`, so builds are fast. Git and line endings then behave too.
+
+Without WSL, the DLL can also be built with the Windows llvm-mingw zip
+(`llvm-mingw-20250114-ucrt-x86_64.zip`) from Git Bash. The offline harness
+needs a Linux gcc, though, so WSL is the easier path.
 
 ---
 
@@ -159,8 +198,8 @@ Read first: the attached Technical Guide (code, addresses, script VM, findings).
 
 My setup: <A / B / C from the AI Workflow Guide, section 4>.
 Tools: python3, gcc, objdump, git, llvm-mingw 20250114 UCRT at $CC.
-Workspace: ~/kh1work/exe/{steam,epic}.{exe,asm}, ~/kh1work/kh1data/out/*.ard,
-           ~/kh1work/notes/{ard.py,kgr.py}
+Workspace: ~/kh1work/exe/{steam,epic}.{exe,asm}, ~/kh1work/kh1data/out/*.ard
+Research tools: tools/research/ (ard.py, kgr.py, scan_native.py, make_test_inputs.py)
 
 Task: <describe the bug or feature, with where it happens in game, who was in
 which slot, what you expected, what happened>.
@@ -208,7 +247,8 @@ Rules:
    pattern.
 
    ```python
-   import glob, os
+   import glob, os, sys
+   sys.path.insert(0, 'tools/research')
    from ard import load
    from kgr import parse_kgr, dis
    for f in sorted(glob.glob(os.path.expanduser('~/kh1work/kh1data/out/*.ard'))):
@@ -262,12 +302,20 @@ gcc ... trinity_test.c / heal_test.c ...                                    # pa
 
 ### 5.4 Install and test in game
 
+- **Back up your saves before testing.** Copy the KH1 save folder somewhere
+  safe. It's `Documents\KINGDOM HEARTS HD 1.5+2.5 ReMIX\` or
+  `Documents\My Games\KINGDOM HEARTS HD 1.5+2.5 ReMIX\`, depending on the
+  store. Script fixes change
+  what the game does, and a bad build can leave a save in an odd state.
 - **Install:** copy `build/kh1party.dll` to **both**
   `openkh/mods/kh1/<ModFolder>/dll/` and `openkh/mod/kh1/dll/`.
   - If a copy fails, the game is running and has the DLL locked: close it
     first.
   - The Mod Manager rebuilds `mod/` from `mods/`, so `mods/` must always have
     the current build.
+  - The folder name under `mods/kh1/` doesn't matter. An install folder still
+    called `KH1-Full-Party-1.0.2` can hold a newer DLL. Check the version in
+    the first line of `kh1party_log.txt`.
 - **Verify the copy:** compare `md5sum` of the source and both copies. Some
   file-transfer tools silently change files: one upload tool injected
   metadata into anything that looked like a PNG. If hashes differ, do that
@@ -357,8 +405,19 @@ function uses it.
 
 - **Author** commits as yourself. Messages say: the cause, the evidence
   (addresses, counts, logs), what changed, and what was verified in game.
-- **Release:** bump `KH1PARTY_VERSION`, `mod.yml` and `CHANGELOG.md` on both
-  branches, then `./package.sh` on each branch.
+- **Release** (maintainer):
+  1. Bump `KH1PARTY_VERSION` (`src/kh1party.h`; on `epic` it ends in
+     `-epic`), the version in `mod.yml`, and `CHANGELOG.md`, on both
+     branches.
+  2. Build the archives: `./package.sh` on `main` gives
+     `dist/KH1-Full-Party.zip`; on `epic` it gives
+     `dist/KH1-Full-Party-Epic.zip`.
+  3. Tag both commits, `vX.Y.Z` on `main` and `vX.Y.Z-epic` on `epic`, and
+     push the tags.
+  4. Create one GitHub release per tag, with the matching zip attached and
+     that version's changelog entry as the description. Either use the web UI
+     (*Releases > Draft a new release*), or run
+     `gh release create vX.Y.Z dist/KH1-Full-Party.zip --target main --notes-file notes.txt`.
 - **Work through pull requests.** Don't push to `main`/`epic` directly
   unless you're the maintainer.
 
@@ -372,8 +431,8 @@ function uses it.
 - **Shared knowledge:** new verified facts go into the Technical Guide in the
   same PR (addresses, struct fields, script patterns, natives). Mark each one
   "verified" or "static".
-- **Research scripts:** small reusable ones (like `ard.py`, `kgr.py`, scans)
-  are welcome under `tools/research/`. Game data and executables never go in
+- **Research scripts:** small reusable ones are welcome under
+  `tools/research/` (standard library Python, with a usage line at the top). Game data and executables never go in
   the repo.
 - **The debug mod** (KH1-Debug) stays out of the main repo.
 - **Bug reports:** include game build (Steam/Epic), mod version,
@@ -411,86 +470,14 @@ function uses it.
 
 ---
 
-## Appendix A: `ard.py` (room files)
+## Appendix A/B: the parsers
 
-```python
-import struct, sys
-def u32(b, o): return struct.unpack_from('<I', b, o)[0]
-def load(path):
-    b = open(path, 'rb').read()
-    offs = [u32(b, 4 + 4*i) for i in range(33)]
-    return b, offs
-def sets(b, offs):
-    res = []
-    for i in range(6, 32):
-        o = offs[i]
-        if o == 0 or o >= len(b): res.append(None); continue
-        ns = u32(b, o); so = [u32(b, o + 4 + 4*k) for k in range(ns)]
-        res.append((o, ns, so))
-    return res
-def actors(b, base, sec0):
-    o = base + sec0; n = u32(b, o); out = []
-    for k in range(n):
-        r = b[o + 4 + k*0x78: o + 4 + (k+1)*0x78]
-        out.append(dict(k=k, idx=struct.unpack_from('<H', r, 0)[0],
-                        type=struct.unpack_from('<H', r, 2)[0],
-                        ch=struct.unpack_from('<H', r, 0x4c)[0], party=r[0x54],
-                        name=r[0x68:0x78].split(b'\0')[0].decode('latin1')))
-    return out
-if __name__ == '__main__':          # python3 ard.py al13.ard  -> sets and actors
-    b, offs = load(sys.argv[1])
-    for si, s in enumerate(sets(b, offs)):
-        if not s: continue
-        o, ns, so = s
-        print('set', si, hex(o), ns)
-        for a in actors(b, o, so[0]):
-            print('  %3d id=%x ch=%d party=%d %s' % (a['k'], (a['type'] << 16) | a['idx'],
-                                                     a['ch'], a['party'], a['name']))
-```
-
-## Appendix B: `kgr.py` (scripts)
-
-```python
-import struct, sys
-OPN = {0:'nop',1:'op',2:'jmp',3:'jz',5:'end',9:'push',10:'pushv',11:'popv',12:'pushb',
-       13:'popb',14:'pushw',15:'popw',16:'pushd',17:'popd',21:'push2',22:'req',23:'wait',
-       24:'native',30:'pushbit',31:'popbit'}
-def s24(x): return x - 0x1000000 if x & 0x800000 else x
-def parse_kgr(b, p):
-    """KGR block at offset p -> list of threads {code, segs, ins=[(operand, opcode)]}."""
-    assert b[p:p+3] == b'KGR'
-    nth = struct.unpack_from('b', b, p + 0xc)[0]
-    q = p + 0xd; ths = []
-    for _ in range(nth):
-        nseg = struct.unpack_from('b', b, q)[0]; q += 4; code = q
-        segs, ins = [], []
-        for _ in range(nseg):
-            segs.append(len(ins))
-            while True:
-                w = struct.unpack_from('<I', b, q)[0]; q += 4
-                ins.append((s24(w & 0xffffff), w >> 24))
-                if (w >> 24) == 5: break
-        ths.append(dict(code=code, segs=segs, ins=ins))
-    return ths, q
-def dis(th, out=sys.stdout):
-    starts = {v: k for k, v in enumerate(th['segs'])}
-    for i, (a, o) in enumerate(th['ins']):
-        if i in starts: print('  -- seg %d' % starts[i], file=out)
-        extra = ' -> %d' % (i + a) if o in (2, 3) else (' [0x%x]' % a if 12 <= o <= 17 or o in (30, 31) else '')
-        print('  %4d %-7s %d%s' % (i, OPN.get(o, 'op%d' % o), a, extra), file=out)
-if __name__ == '__main__':          # python3 kgr.py pc13.ard  -> every thread of every KGR block
-    b = open(sys.argv[1], 'rb').read(); p = b.find(b'KGR')
-    while p >= 0:
-        try:
-            for t, th in enumerate(parse_kgr(b, p)[0]):
-                print('KGR @%x thread %d' % (p, t)); dis(th)
-        except Exception as e:
-            print('KGR @%x: %s' % (p, e))
-        p = b.find(b'KGR', p + 3)
-```
-
-`kgr.py` expects the **decompressed** room file, which is what the extraction
-produces.
+`ard.py` (room files) and `kgr.py` (scripts) live in
+[`tools/research/`](../tools/research/). Run `python3 tools/research/ard.py
+ROOM.ard` for a room's sets and actors, and `python3 tools/research/kgr.py
+ROOM.ard SET PROG` for one program's threads, disassembled. For a whole-room
+scan, use `scan_native.py` or the loop in section 5.1. The scripts expect the
+**decompressed** room files that `extract.py` produces.
 
 ## Appendix C: useful one-liners
 

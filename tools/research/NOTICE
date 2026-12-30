@@ -1,0 +1,7 @@
+extract.py and names.txt follow the KINGDOM HEARTS HD 1.5+2.5 ReMIX PC archive
+format (hed/pkg) as documented and implemented by the OpenKH project,
+https://github.com/OpenKH/OpenKh (OpenKh.Egs). The archive layout, the
+decryption constants and the file-name list come from that work; credit for
+them belongs to the OpenKH contributors. If OpenKH's licence terms apply to
+those parts, they take precedence over this repository's MIT licence for
+these two files.
